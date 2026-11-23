@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}امانت‌ها{% endblock %}
+{% block content %}
+<h2>لیست امانت‌ها</h2>
+
+<table border="1" cellpadding="6">
+    <tr>
+        <th>عضو</th><th>کتاب</th><th>تاریخ درخواست</th>
+        <th>تاریخ بازگشت</th><th>وضعیت</th><th>عملیات</th>
+    </tr>
+    {% for loan in loans %}
+    <tr>
+        <td>{{ loan.member.username }}</td>
+        <td>{{ loan.book.title }}</td>
+        <td>{{ loan.requested_at|date:"Y/m/d" }}</td>
+        <td>{{ loan.due_date|default:"-" }}</td>
+        <td>{{ loan.get_status_display }}</td>
+        <td>
+            {% if loan.status == 'pending' %}
+                <form method="post" action="{% url 'approve_loan' loan.id %}" style="display:inline">
+                    {% csrf_token %}
+                    <button type="submit">تایید</button>
+                </form>
+                <form method="post" action="{% url 'reject_loan' loan.id %}" style="display:inline">
+                    {% csrf_token %}
+                    <button type="submit">رد</button>
+                </form>
+            {% else %}
+                -
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">درخواستی ثبت نشده است.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

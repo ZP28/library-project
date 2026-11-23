@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}ثبت کتاب{% endblock %}
+{% block content %}
+<h2>ثبت کتاب جدید</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">ثبت کتاب</button>
+</form>
+{% endblock %}

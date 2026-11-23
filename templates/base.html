@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}کتابخانه{% endblock %}</title>
+        <style>
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f3f6fa;
+            color: #1f2937;
+            margin: 0;
+            padding: 0 24px 24px;
+        }
+        nav {
+            background: #1e3a5f;
+            padding: 14px 20px;
+            margin: 0 -24px 20px;
+        }
+        nav a {
+            color: #ffffff;
+            text-decoration: none;
+            margin-left: 18px;
+        }
+        nav a:hover {
+            color: #fbbf24;
+        }
+        nav {
+            color: #ffffff;
+        }
+        hr {
+            display: none;
+        }
+        h2 {
+            color: #1e3a5f;
+        }
+                table {
+            border-collapse: collapse;
+            background: #ffffff;
+            width: 100%;
+        }
+        th {
+            background: #2f6f9f;
+            color: #ffffff;
+            border: 1px solid #cbd5e1;
+        }
+        td {
+            border: 1px solid #cbd5e1;
+        }
+        tr:nth-child(even) td {
+            background: #f1f5f9;
+        }
+        button {
+            background: #2f6f9f;
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1e3a5f;
+        }
+        input[type="text"], input[type="password"], input[type="email"], input[type="number"] {
+            padding: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+        ul {
+            background: #fef3c7;
+            padding: 10px 30px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'book_list' %}">کتاب‌ها</a>
+        {% if user.is_authenticated %}
+            سلام {{ user.username }}
+            <form method="post" action="{% url 'logout' %}" style="display:inline">
+                {% csrf_token %}
+                <button type="submit">خروج</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">ورود</a>
+            <a href="{% url 'register' %}">ثبت‌نام</a>
+        {% endif %}
+    </nav>
+    <hr>
+    {% if messages %}
+        <ul>
+        {% for message in messages %}
+            <li>{{ message }}</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+</body>
+</html>
