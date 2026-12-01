@@ -1,0 +1,224 @@
+
+{% extends 'base.html' %}
+
+{% block title %}درخواست امانت کتاب{% endblock %}
+
+{% block content %}
+
+<style>
+.loan-form-page {
+    max-width: 650px;
+    margin: 45px auto;
+}
+
+.loan-form-card {
+    background: white;
+    border: 1px solid #E9DED1;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 5px 22px rgba(75,48,37,.09);
+}
+
+.loan-form-card h2 {
+    color: #4B3025;
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.form-description {
+    color: #927B68;
+    text-align: center;
+    line-height: 1.9;
+    margin-bottom: 25px;
+}
+
+.book-summary {
+    background: #FAF6F0;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 24px;
+}
+
+.book-summary h3 {
+    color: #65432F;
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.book-summary p {
+    color: #6B5B4E;
+    margin: 7px 0;
+    font-size: 14px;
+}
+
+.book-summary span {
+    color: #927B68;
+}
+
+.availability-note {
+    background: #DDEBDD;
+    color: #28613A;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.form-field {
+    margin-bottom: 18px;
+}
+
+.form-field label {
+    display: block;
+    color: #4B3025;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.form-field select,
+.form-field input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D8C8B8;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.submit-btn,
+.cancel-btn {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+}
+
+.submit-btn {
+    background: #65432F;
+    color: white;
+    width: 100%;
+}
+
+.submit-btn:hover {
+    background: #4B3025;
+}
+
+.cancel-btn {
+    background: #E9DED1;
+    color: #4B3025;
+    margin-top: 12px;
+    width: 100%;
+}
+
+.cancel-btn:hover {
+    background: #D8C8B8;
+}
+
+.form-errors {
+    color: #A83232;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.note-box {
+    background: #F6E8C8;
+    color: #8A6414;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 18px;
+}
+</style>
+
+<div class="loan-form-page">
+
+    <div class="loan-form-card">
+
+        {% if book %}
+
+            <h2>📖 درخواست امانت کتاب</h2>
+
+            <p class="form-description">
+                درخواست شما پس از ثبت، برای بررسی و تأیید به کتابدار ارسال می‌شود.
+            </p>
+
+            <div class="book-summary">
+                <h3>{{ book.title }}</h3>
+                <p><span>نویسنده:</span> {{ book.author }}</p>
+                <p><span>ناشر:</span> {{ book.publisher }}</p>
+                <p><span>موضوع:</span> {{ book.subject }}</p>
+                <p><span>موجودی:</span> {{ book.available_copies }} نسخه از {{ book.total_copies }} نسخه</p>
+            </div>
+
+            <div class="availability-note">
+                ✅ این کتاب در حال حاضر موجود است و می‌توانید درخواست امانت ثبت کنید.
+            </div>
+
+            <form method="post" action="{% url 'request_loan' book.id %}">
+                {% csrf_token %}
+
+                <button class="submit-btn" type="submit">
+                    ثبت درخواست امانت
+                </button>
+            </form>
+
+            <a class="cancel-btn" href="{% url 'book_detail' book.id %}">
+                انصراف و بازگشت
+            </a>
+
+        {% else %}
+
+            <h2>📚 درخواست امانت کتاب</h2>
+
+            <p class="form-description">
+                کتاب مورد نظر خود را از فهرست کتاب‌های موجود انتخاب کنید.
+            </p>
+
+            <form method="post" action="{% url 'loan_request' %}">
+                {% csrf_token %}
+
+                <div class="form-field">
+                    <label for="{{ form.book.id_for_label }}">
+                        {{ form.book.label }}
+                    </label>
+
+                    {{ form.book }}
+
+                    {% if form.book.errors %}
+                        <div class="form-errors">
+                            {{ form.book.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <button class="submit-btn" type="submit">
+                    ثبت درخواست امانت
+                </button>
+            </form>
+
+            <a class="cancel-btn" href="{% url 'book_list' %}">
+                بازگشت به فهرست کتاب‌ها
+            </a>
+
+            <div class="note-box">
+                فقط کتاب‌هایی که موجودی دارند در این فهرست نمایش داده می‌شوند.
+                پس از تأیید کتابدار، تاریخ سررسید به‌صورت خودکار تعیین می‌شود.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

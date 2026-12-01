@@ -9,6 +9,12 @@ class Book(models.Model):
     subject = models.CharField(max_length=100, db_index=True)
     total_copies = models.PositiveIntegerField(default=1)
     available_copies = models.PositiveIntegerField(default=1)
+    cover = models.ImageField(
+        upload_to='book_covers/',
+        blank=True,
+        null=True,
+        verbose_name='تصویر جلد کتاب',
+    )
  
     @property
     def is_available(self):
@@ -33,4 +39,7 @@ class Loan(models.Model):
     return_date = models.DateField(null=True, blank=True)
     renewal_requested = models.BooleanField(default=False)  # تمدید در انتظار تایید
     fine_amount = models.PositiveIntegerField(default=0)    # هنگام بازگشت محاسبه می‌شود
+
+    def __str__(self):
+        return f'{self.book.title} — {self.member.username}'
  

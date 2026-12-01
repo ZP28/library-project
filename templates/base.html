@@ -1,99 +1,276 @@
+﻿
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}کتابخانه{% endblock %}</title>
-        <style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}کتابخانه من{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
         body {
-            font-family: Tahoma, Arial, sans-serif;
-            background: #f3f6fa;
-            color: #1f2937;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        body {
             margin: 0;
-            padding: 0 24px 24px;
+            padding: 0;
+            background-color: #F7F1E8;
+            color: #4B3025;
         }
-        nav {
-            background: #1e3a5f;
-            padding: 14px 20px;
-            margin: 0 -24px 20px;
-        }
-        nav a {
-            color: #ffffff;
+
+        a {
             text-decoration: none;
-            margin-left: 18px;
         }
-        nav a:hover {
-            color: #fbbf24;
+
+        .navbar {
+            background-color: #4B3025;
+            color: white;
+            padding: 20px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.12);
         }
-        nav {
-            color: #ffffff;
+
+        .site-title {
+            font-size: 23px;
+            font-weight: 700;
+            color: #fff;
         }
-        hr {
-            display: none;
+
+        .site-title:hover {
+            color: #E5BE91;
         }
-        h2 {
-            color: #1e3a5f;
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-family: 'Vazirmatn', sans-serif;
         }
-                table {
-            border-collapse: collapse;
-            background: #ffffff;
-            width: 100%;
+
+        .nav-links a {
+            color: white;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            transition: .2s;
         }
-        th {
-            background: #2f6f9f;
-            color: #ffffff;
-            border: 1px solid #cbd5e1;
+
+        .nav-links a:hover {
+            color: #E5BE91;
         }
-        td {
-            border: 1px solid #cbd5e1;
+
+        .nav-links span {
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 14px;
         }
-        tr:nth-child(even) td {
-            background: #f1f5f9;
-        }
-        button {
-            background: #2f6f9f;
-            color: #ffffff;
+
+        .logout-button {
+            background-color: #B88A62;
+            color: white;
             border: none;
-            padding: 6px 14px;
-            border-radius: 6px;
+            padding: 10px 20px;
+            border-radius: 8px;
             cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 14px;
         }
-        button:hover {
-            background: #1e3a5f;
+
+        .logout-button:hover {
+            background-color: #98704F;
         }
-        input[type="text"], input[type="password"], input[type="email"], input[type="number"] {
-            padding: 6px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
+
+        .messages {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 15px;
         }
-        ul {
-            background: #fef3c7;
-            padding: 10px 30px;
-            border-radius: 6px;
+
+        .message {
+            padding: 13px 18px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background-color: #E8DCCB;
+            color: #4B3025;
+        }
+
+        .message.error {
+            background-color: #F8DADA;
+            color: #A83232;
+        }
+
+        .message.success {
+            background-color: #DDEBDD;
+            color: #28613A;
+        }
+
+        .main-content {
+            min-height: 70vh;
+            padding: 25px;
+        }
+
+        footer {
+            background-color: #4B3025;
+            color: #F7F1E8;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        button, input, select, textarea {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        .mini-cover {
+            width: 30px;
+            height: 42px;
+            object-fit: cover;
+            border-radius: 4px;
+            vertical-align: middle;
+            margin-left: 7px;
+            box-shadow: 0 1px 5px rgba(75,48,37,.18);
+        }
+
+        @media (max-width: 700px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 20px;
+            }
+
+            .nav-links {
+                gap: 14px;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
         }
     </style>
+
 </head>
+
 <body>
-    <nav>
-        <a href="{% url 'book_list' %}">کتاب‌ها</a>
-        {% if user.is_authenticated %}
-            سلام {{ user.username }}
-            <form method="post" action="{% url 'logout' %}" style="display:inline">
-                {% csrf_token %}
-                <button type="submit">خروج</button>
-            </form>
-        {% else %}
-            <a href="{% url 'login' %}">ورود</a>
-            <a href="{% url 'register' %}">ثبت‌نام</a>
-        {% endif %}
-    </nav>
-    <hr>
+
+    <header class="navbar">
+
+        <a class="site-title" href="{% url 'book_list' %}">
+            📚 کتابخانه من
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="{% url 'book_list' %}">
+                صفحه اصلی
+            </a>
+
+            {% if user.is_authenticated %}
+
+                {% if user.role == 'member' %}
+
+                    <a href="{% url 'user_dashboard' %}">
+                        داشبورد من
+                    </a>
+
+                    <a href="{% url 'my_loans' %}">
+                        کتاب‌های من
+                    </a>
+
+                    <a href="{% url 'loan_request' %}">
+                        درخواست امانت
+                    </a>
+
+                {% elif user.role == 'librarian' %}
+
+                    <a href="{% url 'dashboard' %}">
+                        داشبورد
+                    </a>
+
+                    <a href="{% url 'add_book' %}">
+                        ثبت کتاب جدید
+                    </a>
+
+                    <a href="{% url 'loan_list' %}">
+                        مشاهده امانت‌ها
+                    </a>
+
+                    <a href="{% url 'user_list' %}">
+                        اعضای کتابخانه
+                    </a>
+
+                {% endif %}
+
+                <a href="{% url 'profile' %}">
+                    پروفایل من
+                </a>
+
+                <span>
+                    سلام {{ user.get_full_name|default:user.username }}
+                </span>
+
+                <form method="post"
+                      action="{% url 'logout' %}"
+                      style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-button">
+                        خروج
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}">
+                    ورود
+                </a>
+
+                <a href="{% url 'register' %}">
+                    ثبت‌نام
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    </header>
+
     {% if messages %}
-        <ul>
-        {% for message in messages %}
-            <li>{{ message }}</li>
-        {% endfor %}
-        </ul>
+        <div class="messages">
+
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+        </div>
     {% endif %}
-    {% block content %}{% endblock %}
+
+    <main class="main-content">
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer>
+        کتابخانه من — سامانه مدیریت کتابخانه
+    </footer>
+
 </body>
 </html>

@@ -1,0 +1,279 @@
+
+{% extends 'base.html' %}
+
+{% block title %}داشبورد من{% endblock %}
+
+{% block content %}
+
+<style>
+.member-dashboard {
+    max-width: 1100px;
+    margin: 35px auto;
+}
+
+.dashboard-heading {
+    color: #4B3025;
+    margin-bottom: 8px;
+}
+
+.dashboard-description {
+    color: #927B68;
+    margin-bottom: 28px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(75,48,37,.08);
+    border: 1px solid #E9DED1;
+}
+
+.stat-card h3 {
+    color: #927B68;
+    font-size: 14px;
+    margin: 0 0 12px;
+}
+
+.stat-card .number {
+    color: #4B3025;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.quick-actions a {
+    display: inline-block;
+    background: #65432F;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.quick-actions a:hover {
+    background: #4B3025;
+}
+
+.quick-actions a.secondary {
+    background: #B88A62;
+}
+
+.quick-actions a.secondary:hover {
+    background: #98704F;
+}
+
+.section-title {
+    color: #4B3025;
+    margin-bottom: 15px;
+}
+
+.loans-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.loans-table th {
+    background: #65432F;
+    color: white;
+    padding: 13px 8px;
+    font-size: 14px;
+}
+
+.loans-table td {
+    padding: 13px 8px;
+    text-align: center;
+    border-bottom: 1px solid #eee4da;
+    font-size: 14px;
+}
+
+.loans-table tr:hover {
+    background: #FAF6F0;
+}
+
+.status { font-weight: 700; }
+.pending { color: #B17A22; }
+.active { color: #38734B; }
+.rejected { color: #A83232; }
+.returned { color: #777; }
+
+.overdue-label {
+    display: inline-block;
+    background: #F8DADA;
+    color: #A83232;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.empty-message {
+    padding: 28px;
+    color: #927B68;
+}
+
+.table-link {
+    color: #65432F;
+    font-weight: 700;
+}
+</style>
+
+<div class="member-dashboard">
+
+    <h2 class="dashboard-heading">
+        👋 خوش آمدید، {{ user.get_full_name|default:user.username }}
+    </h2>
+
+    <p class="dashboard-description">
+        خلاصه‌ای از وضعیت امانت‌ها و فعالیت‌های کتابخانه‌ای شما در این بخش نمایش داده می‌شود.
+    </p>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>📤 امانت‌های فعال</h3>
+            <div class="number">{{ active_loans }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>⏳ درخواست‌های در انتظار</h3>
+            <div class="number">{{ pending_loans }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>⚠️ امانت‌های دارای دیرکرد</h3>
+            <div class="number">{{ overdue_loans }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>💳 مجموع جریمه‌ها (تومان)</h3>
+            <div class="number">{{ total_fine }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>📚 کتاب‌های موجود</h3>
+            <div class="number">{{ available_books }}</div>
+        </div>
+
+    </div>
+
+    <div class="quick-actions">
+
+        <a href="{% url 'book_list' %}">
+            🔍 جستجوی کتاب
+        </a>
+
+        <a href="{% url 'loan_request' %}">
+            📖 درخواست امانت جدید
+        </a>
+
+        <a class="secondary" href="{% url 'my_loans' %}">
+            📋 کتاب‌های من
+        </a>
+
+        <a class="secondary" href="{% url 'profile' %}">
+            👤 پروفایل من
+        </a>
+
+    </div>
+
+    <h3 class="section-title">آخرین امانت‌های من</h3>
+
+    <div style="overflow-x:auto;">
+
+        <table class="loans-table">
+
+            <thead>
+                <tr>
+                    <th>عنوان کتاب</th>
+                    <th>نویسنده</th>
+                    <th>تاریخ درخواست</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ سررسید</th>
+                    <th>جریمه (تومان)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for loan in recent_loans %}
+
+                <tr>
+                    <td>
+                        {% if loan.book.cover %}
+                            <img class="mini-cover"
+                                 src="{{ loan.book.cover.url }}"
+                                 alt="جلد {{ loan.book.title }}">
+                        {% endif %}
+                        <a class="table-link" href="{% url 'book_detail' loan.book.id %}">
+                            {{ loan.book.title }}
+                        </a>
+                    </td>
+
+                    <td>{{ loan.book.author }}</td>
+
+                    <td>{{ loan.requested_at|date:"Y/m/d" }}</td>
+
+                    <td>
+                        {% if loan.status == 'pending' %}
+                            <span class="status pending">در انتظار تأیید</span>
+                        {% elif loan.status == 'active' %}
+                            <span class="status active">امانت داده شده</span>
+                            {% if loan.is_overdue %}
+                                <div class="overdue-label">
+                                    {{ loan.late_days }} روز دیرکرد
+                                </div>
+                            {% endif %}
+                        {% elif loan.status == 'rejected' %}
+                            <span class="status rejected">رد شده</span>
+                        {% elif loan.status == 'returned' %}
+                            <span class="status returned">بازگردانده شده</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if loan.due_date %}
+                            {{ loan.due_date|date:"Y/m/d" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>{{ loan.fine_amount }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="empty-message">
+                        هنوز هیچ امانتی ثبت نکرده‌اید. از فهرست کتاب‌ها یک کتاب انتخاب کنید.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

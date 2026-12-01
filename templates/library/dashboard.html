@@ -1,0 +1,152 @@
+
+{% extends 'base.html' %}
+
+{% block title %}داشبورد کتابدار{% endblock %}
+
+{% block content %}
+
+<style>
+.dashboard {
+    max-width: 1100px;
+    margin: 35px auto;
+}
+
+.dashboard h2 {
+    color: #4B3025;
+    margin-bottom: 10px;
+}
+
+.dashboard-description {
+    color: #927B68;
+    margin-bottom: 30px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(75,48,37,.08);
+    border: 1px solid #E9DED1;
+}
+
+.stat-card h3 {
+    color: #927B68;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.stat-card .number {
+    color: #4B3025;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 35px;
+}
+
+.dashboard-actions a {
+    display: inline-block;
+    background: #65432F;
+    color: white;
+    text-decoration: none;
+    padding: 13px 20px;
+    border-radius: 9px;
+}
+
+.dashboard-actions a:hover {
+    background: #4B3025;
+}
+
+</style>
+
+<div class="dashboard">
+
+    <h2>📚 داشبورد کتابدار</h2>
+
+    <p class="dashboard-description">
+        به پنل مدیریت کتابخانه خوش آمدید.
+        از این قسمت می‌توانید وضعیت کتاب‌ها و امانت‌ها را بررسی کنید.
+    </p>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>📖 تعداد عنوان کتاب‌ها</h3>
+            <div class="number">{{ total_books }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>📚 مجموع نسخه‌های کتاب</h3>
+            <div class="number">{{ total_copies }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>✅ نسخه‌های موجود</h3>
+            <div class="number">{{ available_copies }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>⏳ درخواست‌های در انتظار</h3>
+            <div class="number">{{ pending_loans }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>📤 امانت‌های فعال</h3>
+            <div class="number">{{ active_loans }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>📥 کتاب‌های بازگردانده‌شده</h3>
+            <div class="number">{{ returned_loans }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>⚠️ امانت‌های دارای دیرکرد</h3>
+            <div class="number">{{ overdue_loans }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>👥 تعداد اعضای کتابخانه</h3>
+            <div class="number">{{ total_members }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>💳 مجموع جریمه‌های ثبت‌شده</h3>
+            <div class="number">{{ total_fines }}</div>
+        </div>
+
+    </div>
+
+    <div class="dashboard-actions">
+
+        <a href="{% url 'book_list' %}">
+            مشاهده کتاب‌ها
+        </a>
+
+        <a href="{% url 'add_book' %}">
+            افزودن کتاب جدید
+        </a>
+
+        <a href="{% url 'loan_list' %}">
+            مدیریت امانت‌ها
+        </a>
+
+        <a href="{% url 'user_list' %}">
+            مشاهده اعضای کتابخانه
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

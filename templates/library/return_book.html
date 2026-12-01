@@ -1,0 +1,255 @@
+
+{% extends 'base.html' %}
+
+{% block title %}ثبت بازگشت کتاب{% endblock %}
+
+{% block content %}
+
+<style>
+.return-page {
+    max-width: 700px;
+    margin: 45px auto;
+}
+
+.return-card {
+    background: white;
+    border: 1px solid #E9DED1;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 5px 22px rgba(75,48,37,.09);
+}
+
+.return-card h2 {
+    color: #4B3025;
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.form-description {
+    color: #927B68;
+    text-align: center;
+    line-height: 1.9;
+    margin-bottom: 25px;
+}
+
+.loan-summary {
+    background: #FAF6F0;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 22px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 8px 0;
+    border-bottom: 1px dashed #E9DED1;
+    font-size: 14px;
+}
+
+.summary-row:last-child {
+    border-bottom: none;
+}
+
+.summary-row span {
+    color: #927B68;
+}
+
+.summary-row strong {
+    color: #4B3025;
+}
+
+.fine-box {
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 22px;
+    line-height: 1.9;
+    font-size: 14px;
+}
+
+.fine-box.late {
+    background: #F8DADA;
+    color: #A83232;
+}
+
+.fine-box.on-time {
+    background: #DDEBDD;
+    color: #28613A;
+}
+
+.fine-box .amount {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.form-field label {
+    display: block;
+    color: #4B3025;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.form-field input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D8C8B8;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.help-text {
+    color: #927B68;
+    font-size: 12px;
+    margin-top: 7px;
+    line-height: 1.8;
+}
+
+.form-errors {
+    color: #A83232;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.submit-btn,
+.cancel-btn {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+}
+
+.submit-btn {
+    background: #65432F;
+    color: white;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.submit-btn:hover {
+    background: #4B3025;
+}
+
+.cancel-btn {
+    background: #E9DED1;
+    color: #4B3025;
+    margin-top: 12px;
+    width: 100%;
+}
+
+.cancel-btn:hover {
+    background: #D8C8B8;
+}
+</style>
+
+<div class="return-page">
+
+    <div class="return-card">
+
+        <h2>📥 ثبت بازگشت کتاب</h2>
+
+        <p class="form-description">
+            اطلاعات امانت را بررسی کنید و در صورت نیاز مبلغ جریمه را وارد کنید.
+        </p>
+
+        <div class="loan-summary">
+
+            <div class="summary-row">
+                <span>عضو</span>
+                <strong>{{ loan.member.get_full_name|default:loan.member.username }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>کتاب</span>
+                <strong>{{ loan.book.title }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>تاریخ درخواست</span>
+                <strong>{{ loan.requested_at|date:"Y/m/d" }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>تاریخ سررسید</span>
+                <strong>
+                    {% if loan.due_date %}
+                        {{ loan.due_date|date:"Y/m/d" }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>تاریخ بازگشت</span>
+                <strong>{{ today|date:"Y/m/d" }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>نرخ جریمه روزانه</span>
+                <strong>{{ fine_per_day }} تومان</strong>
+            </div>
+
+        </div>
+
+        {% if late_days > 0 %}
+
+            <div class="fine-box late">
+                ⚠️ این کتاب <strong>{{ late_days }} روز</strong> دیرکرد دارد.
+                جریمه محاسبه‌شده:
+                <span class="amount">{{ suggested_fine }} تومان</span>
+                <br>
+                می‌توانید مبلغ جریمه را در کادر زیر تغییر دهید.
+            </div>
+
+        {% else %}
+
+            <div class="fine-box on-time">
+                ✅ کتاب در موعد مقرر بازگردانده می‌شود و جریمه‌ای محاسبه نشده است.
+            </div>
+
+        {% endif %}
+
+        <form method="post" action="{% url 'return_loan' loan.id %}">
+
+            {% csrf_token %}
+
+            <div class="form-field">
+
+                <label for="{{ form.fine_amount.id_for_label }}">
+                    {{ form.fine_amount.label }}
+                </label>
+
+                {{ form.fine_amount }}
+
+                {% if form.fine_amount.errors %}
+                    <div class="form-errors">
+                        {{ form.fine_amount.errors }}
+                    </div>
+                {% endif %}
+
+                <p class="help-text">
+                    مبلغ جریمه به تومان است. اگر مبلغ را خالی بگذارید، جریمه محاسبه‌شده به‌صورت خودکار ثبت می‌شود.
+                </p>
+
+            </div>
+
+            <button class="submit-btn" type="submit">
+                ثبت بازگشت و ثبت جریمه
+            </button>
+
+        </form>
+
+        <a class="cancel-btn" href="{% url 'loan_list' %}">
+            انصراف و بازگشت به فهرست امانت‌ها
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

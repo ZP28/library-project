@@ -1,0 +1,314 @@
+
+{% extends 'base.html' %}
+
+{% block title %}کتاب‌های من{% endblock %}
+
+{% block content %}
+
+<style>
+.my-loans-page {
+    max-width: 1100px;
+    margin: 35px auto;
+}
+
+.page-heading {
+    color: #4B3025;
+    margin-bottom: 8px;
+}
+
+.page-description {
+    color: #927B68;
+    margin-bottom: 25px;
+}
+
+.summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.summary-item {
+    background: white;
+    border: 1px solid #E9DED1;
+    border-radius: 12px;
+    padding: 16px 22px;
+    box-shadow: 0 3px 15px rgba(75,48,37,.06);
+}
+
+.summary-item span {
+    display: block;
+    color: #927B68;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.summary-item strong {
+    color: #4B3025;
+    font-size: 20px;
+}
+
+.my-loans-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.my-loans-table th {
+    background: #65432F;
+    color: white;
+    padding: 13px 8px;
+    font-size: 14px;
+}
+
+.my-loans-table td {
+    padding: 13px 8px;
+    text-align: center;
+    border-bottom: 1px solid #eee4da;
+    font-size: 14px;
+}
+
+.my-loans-table tr:hover {
+    background: #FAF6F0;
+}
+
+.book-link {
+    color: #4B3025;
+    font-weight: 700;
+}
+
+.book-link:hover {
+    color: #B88A62;
+}
+
+.status { font-weight: 700; }
+.pending { color: #B17A22; }
+.active { color: #38734B; }
+.rejected { color: #A83232; }
+.returned { color: #777; }
+
+.overdue-label {
+    display: inline-block;
+    background: #F8DADA;
+    color: #A83232;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.renew-button {
+    background: #65432F;
+    color: white;
+    border: none;
+    padding: 8px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.renew-button:hover {
+    background: #4B3025;
+}
+
+.renewal-waiting {
+    color: #B17A22;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.empty-message {
+    padding: 28px;
+    color: #927B68;
+}
+
+.action-bar {
+    margin-top: 25px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.action-bar a {
+    display: inline-block;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.primary-link {
+    background: #65432F;
+    color: white;
+}
+
+.primary-link:hover {
+    background: #4B3025;
+}
+
+.secondary-link {
+    background: #E9DED1;
+    color: #4B3025;
+}
+
+.secondary-link:hover {
+    background: #D8C8B8;
+}
+</style>
+
+<div class="my-loans-page">
+
+    <h2 class="page-heading">📚 کتاب‌های امانت‌گرفته‌شده من</h2>
+
+    <p class="page-description">
+        در این بخش می‌توانید وضعیت امانت‌ها، تاریخ سررسید، جریمه‌ها و درخواست تمدید خود را مشاهده کنید.
+    </p>
+
+    <div class="summary-bar">
+
+        <div class="summary-item">
+            <span>تعداد کل امانت‌ها</span>
+            <strong>{{ loans|length }}</strong>
+        </div>
+
+        <div class="summary-item">
+            <span>مجموع جریمه‌ها (تومان)</span>
+            <strong>{{ total_fine }}</strong>
+        </div>
+
+        <div class="summary-item">
+            <span>تاریخ امروز</span>
+            <strong>{{ today|date:"Y/m/d" }}</strong>
+        </div>
+
+    </div>
+
+    <div style="overflow-x:auto;">
+
+        <table class="my-loans-table">
+
+            <thead>
+                <tr>
+                    <th>نام کتاب</th>
+                    <th>نویسنده</th>
+                    <th>تاریخ درخواست</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ سررسید</th>
+                    <th>تاریخ بازگشت</th>
+                    <th>جریمه (تومان)</th>
+                    <th>تمدید</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for loan in loans %}
+
+                <tr>
+                    <td>
+                        {% if loan.book.cover %}
+                            <img class="mini-cover"
+                                 src="{{ loan.book.cover.url }}"
+                                 alt="جلد {{ loan.book.title }}">
+                        {% endif %}
+                        <a class="book-link" href="{% url 'book_detail' loan.book.id %}">
+                            {{ loan.book.title }}
+                        </a>
+                    </td>
+
+                    <td>{{ loan.book.author }}</td>
+
+                    <td>{{ loan.requested_at|date:"Y/m/d" }}</td>
+
+                    <td>
+                        {% if loan.status == 'pending' %}
+                            <span class="status pending">در انتظار تأیید</span>
+                        {% elif loan.status == 'active' %}
+                            <span class="status active">امانت داده شده</span>
+                            {% if loan.is_overdue %}
+                                <div class="overdue-label">
+                                    {{ loan.late_days }} روز دیرکرد
+                                </div>
+                            {% endif %}
+                        {% elif loan.status == 'rejected' %}
+                            <span class="status rejected">رد شده</span>
+                        {% elif loan.status == 'returned' %}
+                            <span class="status returned">بازگردانده شده</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if loan.due_date %}
+                            {{ loan.due_date|date:"Y/m/d" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if loan.return_date %}
+                            {{ loan.return_date|date:"Y/m/d" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>{{ loan.fine_amount }}</td>
+
+                    <td>
+                        {% if loan.status == 'active' %}
+                            {% if loan.renewal_requested %}
+                                <span class="renewal-waiting">در انتظار تأیید</span>
+                            {% elif loan.is_overdue %}
+                                <span class="renewal-waiting">نیازمند بازگشت</span>
+                            {% else %}
+                                <form method="post" action="{% url 'request_renewal' loan.id %}">
+                                    {% csrf_token %}
+                                    <button class="renew-button" type="submit">
+                                        درخواست تمدید
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8" class="empty-message">
+                        هنوز کتابی به امانت نگرفته‌اید.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="action-bar">
+
+        <a class="primary-link" href="{% url 'loan_request' %}">
+            📖 درخواست امانت جدید
+        </a>
+
+        <a class="secondary-link" href="{% url 'book_list' %}">
+            🔍 جستجوی کتاب
+        </a>
+
+        <a class="secondary-link" href="{% url 'user_dashboard' %}">
+            بازگشت به داشبورد
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

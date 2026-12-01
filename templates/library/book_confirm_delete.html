@@ -1,0 +1,183 @@
+
+{% extends 'base.html' %}
+
+{% block title %}حذف کتاب{% endblock %}
+
+{% block content %}
+
+<style>
+.delete-page {
+    max-width: 620px;
+    margin: 50px auto;
+}
+
+.delete-card {
+    background: white;
+    border: 1px solid #E9DED1;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 5px 22px rgba(75,48,37,.09);
+    text-align: center;
+}
+
+.delete-icon {
+    font-size: 44px;
+    margin-bottom: 12px;
+}
+
+.delete-card h2 {
+    color: #A83232;
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.delete-description {
+    color: #6B5B4E;
+    line-height: 1.9;
+    margin-bottom: 22px;
+}
+
+.book-box {
+    background: #FAF6F0;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 24px;
+    text-align: right;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.delete-cover {
+    width: 80px;
+    height: 118px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(75,48,37,.18);
+    flex-shrink: 0;
+}
+
+.book-box-text {
+    flex: 1;
+}
+
+.book-box p {
+    margin: 7px 0;
+    color: #4B3025;
+    font-size: 14px;
+}
+
+.book-box span {
+    color: #927B68;
+}
+
+.warning-box {
+    background: #F8DADA;
+    color: #A83232;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 22px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.delete-btn,
+.cancel-btn {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 8px;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.delete-btn {
+    background: #A83232;
+    color: white;
+}
+
+.delete-btn:hover {
+    background: #8C2828;
+}
+
+.cancel-btn {
+    background: #E9DED1;
+    color: #4B3025;
+}
+
+.cancel-btn:hover {
+    background: #D8C8B8;
+}
+</style>
+
+<div class="delete-page">
+
+    <div class="delete-card">
+
+        <div class="delete-icon">🗑️</div>
+
+        <h2>حذف کتاب</h2>
+
+        <p class="delete-description">
+            آیا از حذف این کتاب از کتابخانه مطمئن هستید؟ این عملیات قابل بازگشت نیست.
+        </p>
+
+        <div class="book-box">
+            {% if book.cover %}
+                <img class="delete-cover"
+                     src="{{ book.cover.url }}"
+                     alt="جلد کتاب {{ book.title }}">
+            {% endif %}
+            <div class="book-box-text">
+                <p><span>عنوان:</span> {{ book.title }}</p>
+                <p><span>نویسنده:</span> {{ book.author }}</p>
+                <p><span>ناشر:</span> {{ book.publisher }}</p>
+                <p><span>موضوع:</span> {{ book.subject }}</p>
+            </div>
+        </div>
+
+        {% if has_loans %}
+
+            <div class="warning-box">
+                ⚠️ این کتاب سابقه امانت دارد و امکان حذف آن وجود ندارد.
+                برای حفظ سابقه امانت‌ها، فقط می‌توانید اطلاعات کتاب را ویرایش کنید.
+            </div>
+
+            <div class="actions">
+                <a class="cancel-btn" href="{% url 'book_detail' book.id %}">
+                    بازگشت به جزئیات کتاب
+                </a>
+            </div>
+
+        {% else %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="actions">
+
+                    <button class="delete-btn" type="submit">
+                        بله، کتاب حذف شود
+                    </button>
+
+                    <a class="cancel-btn" href="{% url 'book_detail' book.id %}">
+                        انصراف
+                    </a>
+
+                </div>
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

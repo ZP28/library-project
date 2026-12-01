@@ -1,0 +1,242 @@
+
+{% extends 'base.html' %}
+
+{% block title %}پروفایل من{% endblock %}
+
+{% block content %}
+
+<style>
+.profile-page {
+    max-width: 900px;
+    margin: 35px auto;
+}
+
+.profile-heading {
+    color: #4B3025;
+    margin-bottom: 8px;
+}
+
+.profile-description {
+    color: #927B68;
+    margin-bottom: 25px;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 22px;
+}
+
+@media (max-width: 750px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-card {
+    background: white;
+    border: 1px solid #E9DED1;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 18px rgba(75,48,37,.08);
+}
+
+.profile-card h3 {
+    color: #65432F;
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+
+.info-row {
+    padding: 11px 0;
+    border-bottom: 1px dashed #E9DED1;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-row span {
+    color: #927B68;
+    font-size: 13px;
+}
+
+.info-row strong {
+    color: #4B3025;
+    font-size: 14px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    background: #FAF6F0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+}
+
+.stat-row span {
+    color: #6B5B4E;
+    font-size: 13px;
+}
+
+.stat-row strong {
+    color: #65432F;
+}
+
+.profile-form label {
+    display: block;
+    margin: 14px 0 7px;
+    color: #4B3025;
+    font-weight: 700;
+}
+
+.profile-form input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D8C8B8;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.profile-form button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 22px;
+    background: #65432F;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.profile-form button:hover {
+    background: #4B3025;
+}
+
+.form-errors {
+    color: #A83232;
+    margin-top: 5px;
+    font-size: 13px;
+}
+
+.profile-note {
+    color: #927B68;
+    font-size: 12px;
+    margin-top: 12px;
+    line-height: 1.8;
+}
+</style>
+
+<div class="profile-page">
+
+    <h2 class="profile-heading">👤 پروفایل من</h2>
+
+    <p class="profile-description">
+        اطلاعات حساب کاربری خود را مشاهده و ویرایش کنید.
+    </p>
+
+    <div class="profile-grid">
+
+        <div class="profile-card">
+
+            <h3>مشخصات حساب</h3>
+
+            <div class="info-row">
+                <span>نام کاربری</span>
+                <strong>{{ user.username }}</strong>
+            </div>
+
+            <div class="info-row">
+                <span>نقش</span>
+                <strong>{{ user.get_role_display }}</strong>
+            </div>
+
+            <div class="info-row">
+                <span>تاریخ عضویت</span>
+                <strong>{{ user.date_joined|date:"Y/m/d" }}</strong>
+            </div>
+
+            <div class="info-row">
+                <span>آخرین ورود</span>
+                <strong>
+                    {% if user.last_login %}
+                        {{ user.last_login|date:"Y/m/d H:i" }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div style="margin-top: 22px;">
+
+                <div class="stat-row">
+                    <span>کل امانت‌ها</span>
+                    <strong>{{ total_loans }}</strong>
+                </div>
+
+                <div class="stat-row">
+                    <span>امانت‌های فعال</span>
+                    <strong>{{ active_loans_count }}</strong>
+                </div>
+
+                <div class="stat-row">
+                    <span>مجموع جریمه‌ها (تومان)</span>
+                    <strong>{{ total_fine }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="profile-card">
+
+            <h3>ویرایش اطلاعات</h3>
+
+            <form class="profile-form" method="post">
+
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div class="form-errors">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+
+                {% endfor %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <button type="submit">
+                    ذخیره تغییرات
+                </button>
+
+            </form>
+
+            <p class="profile-note">
+                نام کاربری قابل تغییر نیست. برای تغییر رمز عبور با کتابدار تماس بگیرید.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

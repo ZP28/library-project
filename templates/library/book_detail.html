@@ -1,0 +1,409 @@
+
+{% extends 'base.html' %}
+
+{% block title %}جزئیات کتاب{% endblock %}
+
+{% block content %}
+
+<style>
+.book-detail-page {
+    max-width: 1000px;
+    margin: 35px auto;
+}
+
+.book-hero {
+    background: white;
+    border: 1px solid #E9DED1;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 5px 22px rgba(75,48,37,.09);
+    margin-bottom: 25px;
+}
+
+.book-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.book-cover-large {
+    width: 170px;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 8px 22px rgba(75,48,37,.22);
+    display: block;
+}
+
+.cover-placeholder-large {
+    width: 170px;
+    height: 250px;
+    border-radius: 12px;
+    background: #E9DED1;
+    color: #927B68;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 58px;
+}
+
+.book-title-block {
+    flex: 1;
+    min-width: 220px;
+}
+
+.book-title {
+    color: #4B3025;
+    margin: 0 0 8px;
+    font-size: 26px;
+}
+
+.book-author {
+    color: #927B68;
+    margin: 0;
+    font-size: 15px;
+}
+
+.availability {
+    display: inline-block;
+    padding: 9px 16px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.availability.available {
+    background: #DDEBDD;
+    color: #28613A;
+}
+
+.availability.unavailable {
+    background: #F8DADA;
+    color: #A83232;
+}
+
+.book-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+}
+
+.info-item {
+    background: #FAF6F0;
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.info-item span {
+    display: block;
+    color: #927B68;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.info-item strong {
+    color: #4B3025;
+    font-size: 15px;
+}
+
+.action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+    padding-top: 22px;
+    border-top: 1px solid #E9DED1;
+}
+
+.primary-btn,
+.secondary-btn,
+.danger-btn {
+    display: inline-block;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+}
+
+.primary-btn {
+    background: #65432F;
+    color: white;
+}
+
+.primary-btn:hover {
+    background: #4B3025;
+}
+
+.secondary-btn {
+    background: #E9DED1;
+    color: #4B3025;
+}
+
+.secondary-btn:hover {
+    background: #D8C8B8;
+}
+
+.danger-btn {
+    background: #A83232;
+    color: white;
+}
+
+.danger-btn:hover {
+    background: #8C2828;
+}
+
+.status-note {
+    background: #F6E8C8;
+    color: #8A6414;
+    padding: 11px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.login-note {
+    background: #FAF6F0;
+    color: #6B5B4E;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.login-note a {
+    color: #65432F;
+    font-weight: 700;
+}
+
+.section-title {
+    color: #4B3025;
+    margin: 28px 0 15px;
+}
+
+.loans-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.loans-table th {
+    background: #65432F;
+    color: white;
+    padding: 12px 8px;
+    font-size: 13px;
+}
+
+.loans-table td {
+    padding: 12px 8px;
+    text-align: center;
+    border-bottom: 1px solid #eee4da;
+    font-size: 13px;
+}
+
+.loans-table tr:hover {
+    background: #FAF6F0;
+}
+
+.empty-message {
+    padding: 24px;
+    color: #927B68;
+    text-align: center;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 22px;
+    color: #65432F;
+    font-weight: 700;
+}
+</style>
+
+<div class="book-detail-page">
+
+    <div class="book-hero">
+
+        <div class="book-hero-top">
+
+            <div>
+                {% if book.cover %}
+                    <img class="book-cover-large"
+                         src="{{ book.cover.url }}"
+                         alt="جلد کتاب {{ book.title }}">
+                {% else %}
+                    <div class="cover-placeholder-large">📕</div>
+                {% endif %}
+            </div>
+
+            <div class="book-title-block">
+                <h2 class="book-title">{{ book.title }}</h2>
+                <p class="book-author">نویسنده: {{ book.author }}</p>
+            </div>
+
+            <div>
+                {% if book.is_available %}
+                    <span class="availability available">
+                        ✅ موجود ({{ book.available_copies }} نسخه)
+                    </span>
+                {% else %}
+                    <span class="availability unavailable">
+                        ❌ فعلاً ناموجود
+                    </span>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <div class="book-info-grid">
+
+            <div class="info-item">
+                <span>ناشر</span>
+                <strong>{{ book.publisher }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>سال انتشار</span>
+                <strong>{{ book.publish_year }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>موضوع</span>
+                <strong>{{ book.subject }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>تعداد کل نسخه‌ها</span>
+                <strong>{{ book.total_copies }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>نسخه‌های موجود</span>
+                <strong>{{ book.available_copies }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>امانت‌های فعال</span>
+                <strong>{{ active_loans_count }}</strong>
+            </div>
+
+        </div>
+
+        <div class="action-bar">
+
+            {% if user.is_authenticated and user.role == 'member' %}
+
+                {% if my_loan %}
+                    <div class="status-note">
+                        شما برای این کتاب درخواست ثبت کرده‌اید.
+                        وضعیت: {{ my_loan.get_status_display }}
+                    </div>
+
+                {% elif book.is_available %}
+                    <a class="primary-btn" href="{% url 'request_loan' book.id %}">
+                        📖 درخواست امانت
+                    </a>
+                {% else %}
+                    <div class="status-note">
+                        این کتاب در حال حاضر موجود نیست. لطفاً بعداً دوباره بررسی کنید.
+                    </div>
+                {% endif %}
+
+            {% elif user.is_authenticated and user.role == 'librarian' %}
+
+                <a class="primary-btn" href="{% url 'edit_book' book.id %}">
+                    ✏️ ویرایش کتاب
+                </a>
+
+                <a class="danger-btn" href="{% url 'delete_book' book.id %}">
+                    🗑️ حذف کتاب
+                </a>
+
+            {% else %}
+
+                <div class="login-note">
+                    برای درخواست امانت ابتدا
+                    <a href="{% url 'login' %}">وارد شوید</a>.
+                </div>
+
+            {% endif %}
+
+            <a class="secondary-btn" href="{% url 'book_list' %}">
+                بازگشت به فهرست کتاب‌ها
+            </a>
+
+        </div>
+
+    </div>
+
+    {% if user.is_authenticated and user.role == 'librarian' %}
+
+        <h3 class="section-title">سابقه امانت‌های این کتاب</h3>
+
+        <div style="overflow-x:auto;">
+
+            <table class="loans-table">
+
+                <thead>
+                    <tr>
+                        <th>عضو</th>
+                        <th>تاریخ درخواست</th>
+                        <th>وضعیت</th>
+                        <th>تاریخ سررسید</th>
+                        <th>تاریخ بازگشت</th>
+                        <th>جریمه (تومان)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for loan in loans %}
+
+                    <tr>
+                        <td>{{ loan.member.username }}</td>
+                        <td>{{ loan.requested_at|date:"Y/m/d" }}</td>
+                        <td>{{ loan.get_status_display }}</td>
+                        <td>
+                            {% if loan.due_date %}
+                                {{ loan.due_date|date:"Y/m/d" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if loan.return_date %}
+                                {{ loan.return_date|date:"Y/m/d" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ loan.fine_amount }}</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="empty-message">
+                            هنوز امانتی برای این کتاب ثبت نشده است.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% endif %}
+
+    <a class="back-link" href="{% url 'book_list' %}">
+        ← بازگشت به فهرست کتاب‌ها
+    </a>
+
+</div>
+
+{% endblock %}

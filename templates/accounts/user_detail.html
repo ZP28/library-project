@@ -1,0 +1,326 @@
+
+{% extends 'base.html' %}
+
+{% block title %}اطلاعات عضو{% endblock %}
+
+{% block content %}
+
+<style>
+.member-detail-page {
+    max-width: 1100px;
+    margin: 35px auto;
+}
+
+.page-heading {
+    color: #4B3025;
+    margin-bottom: 8px;
+}
+
+.page-description {
+    color: #927B68;
+    margin-bottom: 25px;
+}
+
+.member-card {
+    background: white;
+    border: 1px solid #E9DED1;
+    border-radius: 16px;
+    padding: 26px;
+    box-shadow: 0 4px 18px rgba(75,48,37,.08);
+    margin-bottom: 25px;
+}
+
+.member-card h3 {
+    color: #65432F;
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+
+.member-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+}
+
+.info-item {
+    background: #FAF6F0;
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.info-item span {
+    display: block;
+    color: #927B68;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.info-item strong {
+    color: #4B3025;
+    font-size: 15px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px rgba(75,48,37,.06);
+    border: 1px solid #E9DED1;
+}
+
+.stat-card h4 {
+    color: #927B68;
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+
+.stat-card .number {
+    color: #4B3025;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.loans-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.loans-table th {
+    background: #65432F;
+    color: white;
+    padding: 13px 8px;
+    font-size: 14px;
+}
+
+.loans-table td {
+    padding: 13px 8px;
+    text-align: center;
+    border-bottom: 1px solid #eee4da;
+    font-size: 14px;
+}
+
+.loans-table tr:hover {
+    background: #FAF6F0;
+}
+
+.status {
+    font-weight: 700;
+}
+
+.pending { color: #B17A22; }
+.active { color: #38734B; }
+.rejected { color: #A83232; }
+.returned { color: #777; }
+
+.overdue-label {
+    display: inline-block;
+    background: #F8DADA;
+    color: #A83232;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.empty-message {
+    padding: 28px;
+    color: #927B68;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 22px;
+    color: #65432F;
+    font-weight: 700;
+}
+</style>
+
+<div class="member-detail-page">
+
+    <h2 class="page-heading">👤 اطلاعات عضو کتابخانه</h2>
+
+    <p class="page-description">
+        مشخصات و سابقه امانت‌های این عضو در ادامه نمایش داده شده است.
+    </p>
+
+    <div class="member-card">
+
+        <h3>
+            {{ member.get_full_name|default:member.username }}
+        </h3>
+
+        <div class="member-info">
+
+            <div class="info-item">
+                <span>نام کاربری</span>
+                <strong>{{ member.username }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>ایمیل</span>
+                <strong>{{ member.email|default:"-" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>نقش</span>
+                <strong>{{ member.get_role_display }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>تاریخ عضویت</span>
+                <strong>{{ member.date_joined|date:"Y/m/d" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>آخرین ورود</span>
+                <strong>
+                    {% if member.last_login %}
+                        {{ member.last_login|date:"Y/m/d H:i" }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <span>وضعیت حساب</span>
+                <strong>
+                    {% if member.is_active %}فعال{% else %}غیرفعال{% endif %}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h4>امانت‌های فعال</h4>
+            <div class="number">{{ active_loans }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h4>درخواست‌های در انتظار</h4>
+            <div class="number">{{ pending_loans }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h4>امانت‌های دارای دیرکرد</h4>
+            <div class="number">{{ overdue_loans }}</div>
+        </div>
+
+        <div class="stat-card">
+            <h4>مجموع جریمه‌ها (تومان)</h4>
+            <div class="number">{{ total_fine }}</div>
+        </div>
+
+    </div>
+
+    <h3 class="page-heading">سابقه امانت‌ها</h3>
+
+    <div style="overflow-x:auto;">
+
+        <table class="loans-table">
+
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>عنوان کتاب</th>
+                    <th>تاریخ درخواست</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ سررسید</th>
+                    <th>تاریخ بازگشت</th>
+                    <th>جریمه (تومان)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for loan in loans %}
+
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        {% if loan.book.cover %}
+                            <img class="mini-cover"
+                                 src="{{ loan.book.cover.url }}"
+                                 alt="جلد {{ loan.book.title }}">
+                        {% endif %}
+                        <a class="member-link" href="{% url 'book_detail' loan.book.id %}">
+                            {{ loan.book.title }}
+                        </a>
+                    </td>
+
+                    <td>{{ loan.requested_at|date:"Y/m/d" }}</td>
+
+                    <td>
+                        {% if loan.status == 'pending' %}
+                            <span class="status pending">در انتظار تأیید</span>
+                        {% elif loan.status == 'active' %}
+                            <span class="status active">امانت داده شده</span>
+                            {% if loan.is_overdue %}
+                                <div class="overdue-label">
+                                    {{ loan.late_days }} روز دیرکرد
+                                </div>
+                            {% endif %}
+                        {% elif loan.status == 'rejected' %}
+                            <span class="status rejected">رد شده</span>
+                        {% elif loan.status == 'returned' %}
+                            <span class="status returned">بازگردانده شده</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if loan.due_date %}
+                            {{ loan.due_date|date:"Y/m/d" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if loan.return_date %}
+                            {{ loan.return_date|date:"Y/m/d" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>{{ loan.fine_amount }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        این عضو هنوز هیچ امانتی ثبت نکرده است.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a class="back-link" href="{% url 'user_list' %}">
+        ← بازگشت به فهرست اعضا
+    </a>
+
+</div>
+
+{% endblock %}

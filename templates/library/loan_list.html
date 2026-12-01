@@ -1,37 +1,307 @@
-{% extends 'base.html' %}
-{% block title %}امانت‌ها{% endblock %}
-{% block content %}
-<h2>لیست امانت‌ها</h2>
 
-<table border="1" cellpadding="6">
-    <tr>
-        <th>عضو</th><th>کتاب</th><th>تاریخ درخواست</th>
-        <th>تاریخ بازگشت</th><th>وضعیت</th><th>عملیات</th>
-    </tr>
-    {% for loan in loans %}
-    <tr>
-        <td>{{ loan.member.username }}</td>
-        <td>{{ loan.book.title }}</td>
-        <td>{{ loan.requested_at|date:"Y/m/d" }}</td>
-        <td>{{ loan.due_date|default:"-" }}</td>
-        <td>{{ loan.get_status_display }}</td>
-        <td>
-            {% if loan.status == 'pending' %}
-                <form method="post" action="{% url 'approve_loan' loan.id %}" style="display:inline">
-                    {% csrf_token %}
-                    <button type="submit">تایید</button>
-                </form>
-                <form method="post" action="{% url 'reject_loan' loan.id %}" style="display:inline">
-                    {% csrf_token %}
-                    <button type="submit">رد</button>
-                </form>
-            {% else %}
-                -
-            {% endif %}
-        </td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="6">درخواستی ثبت نشده است.</td></tr>
-    {% endfor %}
-</table>
+{% extends 'base.html' %}
+
+{% block title %}مدیریت امانت‌ها{% endblock %}
+
+{% block content %}
+
+<style>
+.loan-page {
+    max-width: 1150px;
+    margin: 35px auto;
+}
+
+.loan-page h2 {
+    color: #4B3025;
+    margin-bottom: 10px;
+}
+
+.loan-description {
+    color: #927B68;
+    margin-bottom: 25px;
+}
+
+.loan-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.loan-table th {
+    background: #65432F;
+    color: white;
+    padding: 13px 8px;
+}
+
+.loan-table td {
+    padding: 13px 8px;
+    text-align: center;
+    border-bottom: 1px solid #eee4da;
+}
+
+.loan-table tr:hover {
+    background: #FAF6F0;
+}
+
+.loan-table button {
+    border: none;
+    padding: 8px 12px;
+    margin: 3px;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+}
+
+.approve-btn {
+    background: #477A50;
+}
+
+.reject-btn {
+    background: #A83232;
+}
+
+.return-btn {
+    background: #85613E;
+}
+
+.loan-table .return-btn {
+    display: inline-block;
+    padding: 8px 12px;
+    margin: 3px;
+    border-radius: 6px;
+    color: white;
+    font-size: 13px;
+}
+
+.loan-table .return-btn:hover {
+    background: #6B4D31;
+}
+
+.member-link {
+    color: #65432F;
+    font-weight: 700;
+}
+
+.member-link:hover {
+    color: #B88A62;
+}
+
+.overdue-label {
+    display: inline-block;
+    background: #F8DADA;
+    color: #A83232;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.book-link {
+    color: #4B3025;
+    font-weight: 600;
+}
+
+.book-link:hover {
+    color: #B88A62;
+}
+
+.empty-message {
+    padding: 25px;
+    color: #927B68;
+}
+
+.status {
+    font-weight: bold;
+}
+
+.pending {
+    color: #B17A22;
+}
+
+.active {
+    color: #38734B;
+}
+
+.rejected {
+    color: #A83232;
+}
+
+.returned {
+    color: #777;
+}
+
+.renewal-label {
+    color: #B17A22;
+    font-weight: bold;
+}
+</style>
+
+<div class="loan-page">
+
+    <h2>📋 مدیریت درخواست‌های امانت</h2>
+
+    <p class="loan-description">
+        در این قسمت می‌توانید درخواست‌های اعضا و وضعیت امانت کتاب‌ها را مدیریت کنید.
+    </p>
+
+    <div style="overflow-x:auto;">
+
+        <table class="loan-table">
+
+            <thead>
+                <tr>
+                    <th>نام کاربری عضو</th>
+                    <th>عنوان کتاب</th>
+                    <th>تاریخ درخواست</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ سررسید</th>
+                    <th>جریمه (تومان)</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for loan in loans %}
+
+                <tr>
+
+                    <td>
+                        {% if loan.member.role == 'member' %}
+                            <a class="member-link" href="{% url 'user_detail' loan.member.id %}">
+                                {{ loan.member.username }}
+                            </a>
+                        {% else %}
+                            {{ loan.member.username }}
+                            <span style="color:#927B68;">(کتابدار)</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if loan.book.cover %}
+                            <img class="mini-cover"
+                                 src="{{ loan.book.cover.url }}"
+                                 alt="جلد {{ loan.book.title }}">
+                        {% endif %}
+                        <a class="book-link" href="{% url 'book_detail' loan.book.id %}">
+                            {{ loan.book.title }}
+                        </a>
+                    </td>
+
+                    <td>{{ loan.requested_at|date:"Y/m/d" }}</td>
+
+                    <td>
+                        {% if loan.status == 'pending' %}
+                            <span class="status pending">در انتظار تأیید</span>
+                        {% elif loan.status == 'active' %}
+                            <span class="status active">امانت داده شده</span>
+                        {% elif loan.status == 'rejected' %}
+                            <span class="status rejected">رد شده</span>
+                        {% elif loan.status == 'returned' %}
+                            <span class="status returned">بازگردانده شده</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if loan.due_date %}
+                            {{ loan.due_date|date:"Y/m/d" }}
+                            {% if loan.is_overdue %}
+                                <div class="overdue-label">
+                                    {{ loan.late_days }} روز دیرکرد
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ loan.fine_amount }}
+                    </td>
+
+                    <td>
+
+                        {% if loan.status == 'pending' %}
+
+                            <form method="post"
+                                  action="{% url 'approve_loan' loan.id %}"
+                                  style="display:inline;">
+                                {% csrf_token %}
+                                <button class="approve-btn" type="submit">
+                                    تأیید
+                                </button>
+                            </form>
+
+                            <form method="post"
+                                  action="{% url 'reject_loan' loan.id %}"
+                                  style="display:inline;">
+                                {% csrf_token %}
+                                <button class="reject-btn" type="submit">
+                                    رد درخواست
+                                </button>
+                            </form>
+
+                        {% elif loan.status == 'active' %}
+
+                            {% if loan.renewal_requested %}
+
+                                <div class="renewal-label">
+                                    درخواست تمدید دارد
+                                </div>
+
+                                <form method="post"
+                                      action="{% url 'approve_renewal' loan.id %}"
+                                      style="display:inline;">
+                                    {% csrf_token %}
+                                    <button class="approve-btn" type="submit">
+                                        تأیید تمدید
+                                    </button>
+                                </form>
+
+                                <form method="post"
+                                      action="{% url 'reject_renewal' loan.id %}"
+                                      style="display:inline;">
+                                    {% csrf_token %}
+                                    <button class="reject-btn" type="submit">
+                                        رد تمدید
+                                    </button>
+                                </form>
+
+                            {% endif %}
+
+                            <a class="return-btn" href="{% url 'return_loan' loan.id %}">
+                                ثبت بازگشت کتاب
+                            </a>
+
+                        {% else %}
+
+                            <span>عملیاتی وجود ندارد</span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        هنوز هیچ درخواست امانتی ثبت نشده است.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
 {% endblock %}

@@ -1,59 +1,346 @@
+
 {% extends 'base.html' %}
-{% block title %}کتاب‌ها{% endblock %}
+
+{% block title %}فهرست کتاب‌ها{% endblock %}
+
 {% block content %}
-<h2>لیست کتاب‌ها</h2>
 
-<form method="get">
-    {{ form.as_p }}
-    <button type="submit">جستجو</button>
-</form>
+<style>
+.book-page {
+    max-width: 1100px;
+    margin: 30px auto;
+}
 
-<table border="1" cellpadding="6">
-    <tr>
-        <th>عنوان</th><th>نویسنده</th><th>ناشر</th>
-        <th>سال</th><th>موضوع</th><th>وضعیت</th><th>عملیات</th>
-    </tr>
-    {% for book in page_obj %}
-    <tr>
-        <td>{{ book.title }}</td>
-        <td>{{ book.author }}</td>
-        <td>{{ book.publisher }}</td>
-        <td>{{ book.publish_year }}</td>
-        <td>{{ book.subject }}</td>
-        <td>
-            {% if book.is_available %}
-                موجود ({{ book.available_copies }} نسخه)
-            {% else %}
-                ناموجود
-            {% endif %}
-        </td>
-        <td>
-            {% if not user.is_authenticated %}
-                <a href="{% url 'login' %}">برای درخواست وارد شوید</a>
-            {% elif book.my_loan %}
-                {{ book.my_loan.get_status_display }}
-            {% elif user.role == 'member' and book.is_available %}
-                <form method="post" action="{% url 'request_loan' book.id %}">
-                    {% csrf_token %}
-                    <button type="submit">درخواست امانت</button>
-                </form>
-            {% else %}
-                -
-            {% endif %}
-        </td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="7">کتابی پیدا نشد.</td></tr>
-    {% endfor %}
-</table>
+.page-heading {
+    color: #4B3025;
+    margin-bottom: 8px;
+}
 
-<div>
-    {% if page_obj.has_previous %}
-        <a href="?{{ params }}&page={{ page_obj.previous_page_number }}">قبلی</a>
-    {% endif %}
-    صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
-    {% if page_obj.has_next %}
-        <a href="?{{ params }}&page={{ page_obj.next_page_number }}">بعدی</a>
-    {% endif %}
+.page-description {
+    color: #927B68;
+    margin-bottom: 25px;
+}
+
+.search-box {
+    background: #fff;
+    padding: 22px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 15px rgba(75,48,37,.06);
+}
+
+.search-box input[type="text"] {
+    padding: 11px;
+    width: 65%;
+    max-width: 400px;
+}
+
+.search-box button,
+.action-button {
+    display: inline-block;
+    background: #65432F;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.book-cover-thumb {
+    width: 52px;
+    height: 74px;
+    object-fit: cover;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(75,48,37,.18);
+    display: block;
+    margin: 0 auto;
+}
+
+.cover-placeholder {
+    width: 52px;
+    height: 74px;
+    border-radius: 6px;
+    background: #E9DED1;
+    color: #927B68;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin: 0 auto;
+}
+
+.book-title-link {
+    color: #4B3025;
+    font-weight: 700;
+}
+
+.book-title-link:hover {
+    color: #B88A62;
+}
+
+.action-link {
+    display: inline-block;
+    padding: 7px 11px;
+    margin: 2px;
+    border-radius: 6px;
+    color: white;
+    font-size: 12px;
+}
+
+.edit-link {
+    background: #B88A62;
+}
+
+.edit-link:hover {
+    background: #98704F;
+}
+
+.delete-link {
+    background: #A83232;
+}
+
+.delete-link:hover {
+    background: #8C2828;
+}
+
+.detail-link {
+    display: inline-block;
+    padding: 7px 11px;
+    margin: 2px;
+    border-radius: 6px;
+    background: #E9DED1;
+    color: #4B3025;
+    font-size: 12px;
+}
+
+.detail-link:hover {
+    background: #D8C8B8;
+}
+
+.book-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.book-table th {
+    background: #65432F;
+    color: white;
+    padding: 14px 8px;
+}
+
+.book-table td {
+    padding: 13px 8px;
+    text-align: center;
+    border-bottom: 1px solid #eee4da;
+}
+
+.book-table tr:hover {
+    background: #FAF6F0;
+}
+
+.available {
+    color: #38734B;
+    font-weight: bold;
+}
+
+.unavailable {
+    color: #A83232;
+    font-weight: bold;
+}
+
+.pagination {
+    text-align: center;
+    margin: 25px 0;
+}
+
+.pagination a {
+    display: inline-block;
+    padding: 8px 13px;
+    margin: 3px;
+    background: #E9DED1;
+    border-radius: 6px;
+    color: #4B3025;
+    text-decoration: none;
+}
+
+.pagination strong {
+    display: inline-block;
+    padding: 8px 13px;
+    background: #65432F;
+    color: white;
+    border-radius: 6px;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 30px;
+    color: #927B68;
+}
+</style>
+
+<div class="book-page">
+
+    <h2 class="page-heading">📚 فهرست کتاب‌های کتابخانه</h2>
+
+    <p class="page-description">
+        در این قسمت می‌توانید کتاب‌های موجود در کتابخانه را مشاهده و جستجو کنید.
+    </p>
+
+    <div class="search-box">
+        <form method="get">
+
+            {{ form.q.label_tag }}
+            {{ form.q }}
+
+            <label>
+                {{ form.only_available }}
+                فقط کتاب‌های موجود
+            </label>
+
+            <button type="submit">جستجو</button>
+
+            <a href="{% url 'book_list' %}">حذف فیلترها</a>
+
+        </form>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table class="book-table">
+
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>جلد</th>
+                    <th>عنوان کتاب</th>
+                    <th>نویسنده</th>
+                    <th>ناشر</th>
+                    <th>سال انتشار</th>
+                    <th>موضوع</th>
+                    <th>موجودی</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for book in page_obj %}
+
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>
+                        {% if book.cover %}
+                            <a href="{% url 'book_detail' book.id %}">
+                                <img class="book-cover-thumb"
+                                     src="{{ book.cover.url }}"
+                                     alt="جلد کتاب {{ book.title }}">
+                            </a>
+                        {% else %}
+                            <div class="cover-placeholder">📕</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a class="book-title-link" href="{% url 'book_detail' book.id %}">
+                            {{ book.title }}
+                        </a>
+                    </td>
+                    <td>{{ book.author }}</td>
+                    <td>{{ book.publisher }}</td>
+                    <td>{{ book.publish_year }}</td>
+                    <td>{{ book.subject }}</td>
+
+                    <td>
+                        {% if book.available_copies > 0 %}
+                            <span class="available">
+                                {{ book.available_copies }} نسخه موجود
+                            </span>
+                        {% else %}
+                            <span class="unavailable">
+                                ناموجود
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        <a class="detail-link" href="{% url 'book_detail' book.id %}">
+                            جزئیات
+                        </a>
+
+                        {% if user.is_authenticated and user.role == 'member' %}
+
+                            {% if book.my_loan %}
+                                <span>درخواست ثبت شده</span>
+
+                            {% elif book.available_copies > 0 %}
+
+                                <a class="action-button"
+                                   href="{% url 'request_loan' book.id %}">
+                                    درخواست امانت
+                                </a>
+
+                            {% else %}
+                                <span>فعلاً موجود نیست</span>
+                            {% endif %}
+
+                        {% elif user.is_authenticated and user.role == 'librarian' %}
+
+                            <a class="action-link edit-link"
+                               href="{% url 'edit_book' book.id %}">
+                                ویرایش
+                            </a>
+
+                            <a class="action-link delete-link"
+                               href="{% url 'delete_book' book.id %}">
+                                حذف
+                            </a>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="9" class="empty-message">
+                        هیچ کتابی پیدا نشد.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+            <a href="?{{ params }}&page=1">صفحه اول</a>
+            <a href="?{{ params }}&page={{ page_obj.previous_page_number }}">
+                قبلی
+            </a>
+        {% endif %}
+
+        <strong>
+            صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+        </strong>
+
+        {% if page_obj.has_next %}
+            <a href="?{{ params }}&page={{ page_obj.next_page_number }}">
+                بعدی
+            </a>
+            <a href="?{{ params }}&page={{ page_obj.paginator.num_pages }}">
+                صفحه آخر
+            </a>
+        {% endif %}
+
+    </div>
+
 </div>
+
 {% endblock %}

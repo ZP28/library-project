@@ -1,0 +1,243 @@
+
+{% extends 'base.html' %}
+
+{% block title %}اعضای کتابخانه{% endblock %}
+
+{% block content %}
+
+<style>
+.members-page {
+    max-width: 1150px;
+    margin: 35px auto;
+}
+
+.members-page h2 {
+    color: #4B3025;
+    margin-bottom: 8px;
+}
+
+.page-description {
+    color: #927B68;
+    margin-bottom: 25px;
+}
+
+.search-box {
+    background: #fff;
+    padding: 20px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 15px rgba(75,48,37,.06);
+}
+
+.search-box input[type="text"] {
+    padding: 11px;
+    width: 65%;
+    max-width: 420px;
+    border: 1px solid #D8C8B8;
+    border-radius: 8px;
+}
+
+.search-box button {
+    background: #65432F;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.search-box a {
+    margin-right: 10px;
+    color: #65432F;
+}
+
+.members-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.members-table th {
+    background: #65432F;
+    color: white;
+    padding: 13px 8px;
+    font-size: 14px;
+}
+
+.members-table td {
+    padding: 13px 8px;
+    text-align: center;
+    border-bottom: 1px solid #eee4da;
+    font-size: 14px;
+}
+
+.members-table tr:hover {
+    background: #FAF6F0;
+}
+
+.member-link {
+    color: #65432F;
+    font-weight: 700;
+}
+
+.member-link:hover {
+    color: #B88A62;
+}
+
+.badge {
+    display: inline-block;
+    min-width: 26px;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.badge-green {
+    background: #DDEBDD;
+    color: #28613A;
+}
+
+.badge-yellow {
+    background: #F6E8C8;
+    color: #8A6414;
+}
+
+.badge-red {
+    background: #F8DADA;
+    color: #A83232;
+}
+
+.badge-gray {
+    background: #EFEAE4;
+    color: #6B5B4E;
+}
+
+.empty-message {
+    padding: 28px;
+    color: #927B68;
+}
+
+.summary-line {
+    margin-bottom: 15px;
+    color: #6B5B4E;
+}
+</style>
+
+<div class="members-page">
+
+    <h2>👥 اعضای کتابخانه</h2>
+
+    <p class="page-description">
+        در این بخش می‌توانید فهرست اعضای کتابخانه، وضعیت امانت‌ها و سابقه هر عضو را مشاهده کنید.
+    </p>
+
+    <div class="search-box">
+        <form method="get">
+            <input type="text"
+                   name="q"
+                   value="{{ q }}"
+                   placeholder="جستجو بر اساس نام کاربری، نام، نام خانوادگی یا ایمیل">
+
+            <button type="submit">جستجو</button>
+
+            <a href="{% url 'user_list' %}">حذف فیلتر</a>
+        </form>
+    </div>
+
+    <p class="summary-line">
+        تعداد اعضای نمایش‌داده‌شده: <strong>{{ total_members }}</strong> نفر
+    </p>
+
+    <div style="overflow-x:auto;">
+
+        <table class="members-table">
+
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>نام کاربری</th>
+                    <th>نام و نام خانوادگی</th>
+                    <th>ایمیل</th>
+                    <th>تاریخ عضویت</th>
+                    <th>امانت فعال</th>
+                    <th>در انتظار تأیید</th>
+                    <th>دیرکرد</th>
+                    <th>کل امانت‌ها</th>
+                    <th>جزئیات</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for member in members %}
+
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        <a class="member-link" href="{% url 'user_detail' member.id %}">
+                            {{ member.username }}
+                        </a>
+                    </td>
+
+                    <td>
+                        {% if member.get_full_name %}
+                            {{ member.get_full_name }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>{{ member.email|default:"-" }}</td>
+
+                    <td>{{ member.date_joined|date:"Y/m/d" }}</td>
+
+                    <td>
+                        <span class="badge badge-green">{{ member.active_loans }}</span>
+                    </td>
+
+                    <td>
+                        <span class="badge badge-yellow">{{ member.pending_loans }}</span>
+                    </td>
+
+                    <td>
+                        {% if member.overdue_loans %}
+                            <span class="badge badge-red">{{ member.overdue_loans }}</span>
+                        {% else %}
+                            <span class="badge badge-gray">۰</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="badge badge-gray">{{ member.total_loans }}</span>
+                    </td>
+
+                    <td>
+                        <a class="member-link" href="{% url 'user_detail' member.id %}">
+                            مشاهده
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="10" class="empty-message">
+                        عضوی با این مشخصات پیدا نشد.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

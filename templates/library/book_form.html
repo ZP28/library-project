@@ -1,10 +1,147 @@
+
 {% extends 'base.html' %}
-{% block title %}ثبت کتاب{% endblock %}
+
+{% block title %}افزودن کتاب جدید{% endblock %}
+
 {% block content %}
-<h2>ثبت کتاب جدید</h2>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">ثبت کتاب</button>
-</form>
+
+<style>
+.book-form-container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(75,48,37,.08);
+}
+
+.book-form-container h2 {
+    text-align: center;
+    color: #4B3025;
+    margin-bottom: 10px;
+}
+
+.form-description {
+    text-align: center;
+    color: #927B68;
+    margin-bottom: 25px;
+}
+
+.book-form-container label {
+    display: block;
+    margin: 14px 0 7px;
+    color: #4B3025;
+    font-weight: bold;
+}
+
+.book-form-container input,
+.book-form-container select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D8C8B8;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.book-form-container button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 25px;
+    background: #65432F;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.book-form-container button:hover {
+    background: #4B3025;
+}
+
+.form-errors {
+    color: #A83232;
+    margin-top: 5px;
+    font-size: 13px;
+}
+
+.form-help {
+    color: #927B68;
+    margin-top: 5px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+}
+</style>
+
+<div class="book-form-container">
+
+    {% if edit_mode %}
+        <h2>✏️ ویرایش کتاب</h2>
+
+        <p class="form-description">
+            اطلاعات کتاب را ویرایش کنید و سپس تغییرات را ذخیره کنید.
+        </p>
+    {% else %}
+        <h2>📚 افزودن کتاب جدید</h2>
+
+        <p class="form-description">
+            اطلاعات کتاب جدید را در فرم زیر وارد کنید.
+        </p>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% for field in form %}
+
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            {{ field }}
+
+            {% if field.help_text %}
+                <div class="form-help">
+                    {{ field.help_text }}
+                </div>
+            {% endif %}
+
+            {% if field.errors %}
+                <div class="form-errors">
+                    {{ field.errors }}
+                </div>
+            {% endif %}
+
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <button type="submit">
+            {% if edit_mode %}ذخیره تغییرات{% else %}ثبت کتاب{% endif %}
+        </button>
+
+    </form>
+
+    {% if edit_mode %}
+        <a class="back-link" href="{% url 'book_detail' book.id %}">
+            بازگشت به جزئیات کتاب
+        </a>
+    {% else %}
+        <a class="back-link" href="{% url 'book_list' %}">
+            بازگشت به فهرست کتاب‌ها
+        </a>
+    {% endif %}
+
+</div>
+
 {% endblock %}
